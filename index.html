@@ -282,6 +282,19 @@ section{margin-top:26px}
       h += '</div></section>';
     }
 
+    /* threads */
+    if (d.threads && d.threads.length){
+      h += '<section><div class="sec-head"><h2>스레드 발행 현황</h2><span class="hint">@hi.jangc</span></div><div class="posts">';
+      d.threads.forEach(function(p){
+        h += '<article class="post"><div class="date">' + esc(p.day) + '</div><div>'
+          +  '<div class="ttl">' + esc(p.title) + '</div><div class="row">'
+          +  '<span class="pill ' + esc(p.tone || '') + '">' + esc(p.status) + '</span>';
+        (p.tags || []).forEach(function(t){ h += '<span class="pill">' + esc(t) + '</span>'; });
+        h += '</div>' + (p.note ? '<div class="note">' + esc(p.note) + '</div>' : '') + '</div></article>';
+      });
+      h += '</div></section>';
+    }
+
     /* links */
     if (d.coupang_links && d.coupang_links.length){
       h += '<section><div class="sec-head"><h2>스레드 · 쿠파스 준비함</h2><span class="hint">hijangc1 채널</span></div>'
