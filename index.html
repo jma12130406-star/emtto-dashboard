@@ -747,10 +747,20 @@ html[data-frame="1"] body::before{display:none}
       '<div class="stage">'
       + '<div class="stage-cap">휴대폰 미리보기 · ' + fw + '×' + fh + '</div>'
       + '<div class="device" style="width:' + fw + 'px;height:' + fh + 'px">'
-      + '<iframe title="휴대폰 미리보기" src="./' + (pass.length ? '?' + pass.join('&') : '') + '"></iframe>'
+      + '<iframe id="frameIframe" title="휴대폰 미리보기" src="./' + (pass.length ? '?' + pass.join('&') + '&' : '?') + '_f=' + Date.now() + '"></iframe>'
       + '</div>'
       + '<div class="stage-note">실제 휴대폰과 같은 폭으로 그린 화면입니다. 주소의 <b>frame=390x844</b> 숫자를 바꾸면 크기가 바뀝니다.</div>'
       + '</div>';
+    var ifr = document.getElementById('frameIframe');
+    if (ifr) ifr.addEventListener('load', function(){
+      try {
+        var doc = ifr.contentDocument;
+        if (!doc) return;
+        var st = doc.createElement('style');
+        st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
+        doc.head.appendChild(st);
+      } catch(e){}
+    });
     return;
   }
   if (!DESKS[state.desk]) state.desk = 'all';
