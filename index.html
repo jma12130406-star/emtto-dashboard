@@ -597,6 +597,26 @@ section{margin-top:18px}
   border-radius:var(--radius);padding:14px;font-size:.76rem;color:var(--ink-2);line-height:1.6;
 }
 
+/* 휴대폰 미리보기 (?frame=390x844) */
+html[data-frame="1"] body{background:#14171b;background-image:none}
+html[data-frame="1"] body::before{display:none}
+.stage{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;gap:12px;padding:20px 12px 32px;
+}
+.stage-cap{
+  font-size:.7rem;font-weight:700;color:#8f97a4;letter-spacing:.03em;
+}
+.device{
+  position:relative;border-radius:28px;overflow:hidden;flex:0 0 auto;
+  background:#1d2126;box-shadow:0 0 0 9px #262b31,0 0 0 10px #3a4149,0 30px 70px -24px rgba(0,0,0,.85);
+}
+.device iframe{display:block;border:0;width:100%;height:100%;background:#fff}
+.stage-note{
+  font-size:.64rem;line-height:1.55;color:#7a828f;text-align:center;max-width:26rem;
+}
+.stage-note b{color:#aab2c0;font-weight:700}
+
 /* 토스트 */
 #toast{
   position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));
@@ -711,6 +731,28 @@ section{margin-top:18px}
     if (qf && FONTS.some(function(f){ return f.id === qf; })) state.font = qf;
     if (qd && (qd === 'all' || DESKS[qd])) state.desk = qd;
   } catch(e){}
+  /* 휴대폰 미리보기: ?frame=390x844 (skin·font·desk도 함께 전달) */
+  var frameSpec = null;
+  try { frameSpec = new URLSearchParams(location.search).get('frame'); } catch(e){}
+  if (frameSpec){
+    var mm = String(frameSpec).match(/^(\d{3,4})x(\d{3,4})$/);
+    var fw = mm ? +mm[1] : 390;
+    var fh = mm ? +mm[2] : 844;
+    var pass = [];
+    if (state.skin) pass.push('skin=' + encodeURIComponent(state.skin));
+    if (state.font) pass.push('font=' + encodeURIComponent(state.font));
+    if (state.desk) pass.push('desk=' + encodeURIComponent(state.desk));
+    document.documentElement.setAttribute('data-frame','1');
+    document.body.innerHTML =
+      '<div class="stage">'
+      + '<div class="stage-cap">휴대폰 미리보기 · ' + fw + '×' + fh + '</div>'
+      + '<div class="device" style="width:' + fw + 'px;height:' + fh + 'px">'
+      + '<iframe title="휴대폰 미리보기" src="./' + (pass.length ? '?' + pass.join('&') : '') + '"></iframe>'
+      + '</div>'
+      + '<div class="stage-note">실제 휴대폰과 같은 폭으로 그린 화면입니다. 주소의 <b>frame=390x844</b> 숫자를 바꾸면 크기가 바뀝니다.</div>'
+      + '</div>';
+    return;
+  }
   if (!DESKS[state.desk]) state.desk = 'all';
   if (!SKINS.some(function(s){ return s.id === state.skin; })) state.skin = 'classic-paper';
   if (!FONTS.some(function(f){ return f.id === state.font; })) state.font = 'md';
