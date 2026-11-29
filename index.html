@@ -762,7 +762,15 @@ section{margin-top:18px}
   function blogUrl(p){
     if (!p) return '';
     if (p.url) return p.url;
-    if (p.logNo) return 'https://blog.naver.com/lial0_0/' + encodeURIComponent(String(p.logNo));
+    var logNo = p.logNo;
+    if (!logNo && Array.isArray(p.tags)){
+      p.tags.some(function(t){
+        var m = String(t).match(/logNo\s*[:：]?\s*(\d{6,})/i);
+        if (m){ logNo = m[1]; return true; }
+        return false;
+      });
+    }
+    if (logNo) return 'https://blog.naver.com/lial0_0/' + encodeURIComponent(String(logNo));
     return '';
   }
 
@@ -863,8 +871,8 @@ section{margin-top:18px}
   /* ── 렌더 ── */
   function render(d){
     d = d || {};
-    var title = d.title || '엠또 비서실';
-    document.title = title + ' · 비서실 보고';
+    var title = '엠또 비서실';
+    document.title = title + ' · Executive Briefing & Channel Desk';
 
     /* 상단 시각 */
     var upd = document.getElementById('updated');
@@ -1017,7 +1025,7 @@ section{margin-top:18px}
           +   (draft ? '<div class="note" style="color:var(--ink-2)">' + esc(draft) + '</div>' : '')
           +   '</div></div>'
           +   '<div class="acts">'
-          +     '<button class="btn" type="button" data-copy="' + esc(draft || p.title || '') + '" data-label="스레드 초안을 복사했어요">초안 복사</button>'
+          +     '<button class="btn" type="button" data-copy="' + esc(draft || p.title || '') + '" data-label="' + (draft ? '스레드 초안을 복사했어요' : '글 제목을 복사했어요') + '">' + (draft ? '초안 복사' : '제목 복사') + '</button>'
           +     '<button class="btn" type="button" data-copy="' + esc((p.title || '') + '\n' + (p.note || '')) + '" data-label="제목·메모를 복사했어요">메모까지</button>'
           +     '<a class="btn ghost" href="https://www.threads.com/@hi.jangc" target="_blank" rel="noopener">스레드 열기 ↗</a>'
           +   '</div></article>';
